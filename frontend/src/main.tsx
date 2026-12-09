@@ -7,6 +7,7 @@ import "./styles/global.css";
 import "./styles/background.css";
 import "./styles/pages.css";
 import "./styles/app.css";
+import "./styles/detail.css";
 import "./components/glass/glass.css";
 import "./components/layout/layout.css";
 
