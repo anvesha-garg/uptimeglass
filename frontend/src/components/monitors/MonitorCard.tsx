@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import type { Monitor } from "../../api/monitors";
 import { formatInterval, timeAgo } from "../../lib/format";
 import { GlassButton } from "../glass/GlassButton";
@@ -20,7 +22,11 @@ export function MonitorCard({ monitor, busy, onToggle, onEdit, onDelete }: Monit
       <GlassCard className="monitor-card">
         <div className="monitor-card__main">
           <div className="monitor-card__title">
-            <h2 className="monitor-card__name">{monitor.name}</h2>
+            <h2 className="monitor-card__name">
+              <Link className="monitor-card__link" to={`/monitors/${monitor.id}`}>
+                {monitor.name}
+              </Link>
+            </h2>
             <StatusBadge status={monitor.status} />
           </div>
           <p className="monitor-card__url">{monitor.url}</p>
