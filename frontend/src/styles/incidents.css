@@ -1,0 +1,63 @@
+/* ---------- Incidents page ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.filters .field {
+  flex: 1 1 180px;
+  max-width: 260px;
+}
+
+.incident-rows {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.incident-row {
+  display: grid;
+  gap: var(--space-1);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.incident-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.incident-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.incident-row__monitor {
+  font-weight: 600;
+  color: inherit;
+}
+
+.incident-row__cause {
+  margin: 0;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.pager__buttons {
+  display: flex;
+  gap: var(--space-2);
+}

@@ -8,6 +8,7 @@ import "./styles/background.css";
 import "./styles/pages.css";
 import "./styles/app.css";
 import "./styles/detail.css";
+import "./styles/incidents.css";
 import "./components/glass/glass.css";
 import "./components/layout/layout.css";
 
