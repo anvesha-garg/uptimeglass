@@ -10,6 +10,7 @@ import { Navbar } from "./Navbar";
 const NAV = [
   { to: "/", label: "Dashboard", end: true },
   { to: "/monitors", label: "Monitors", end: false },
+  { to: "/incidents", label: "Incidents", end: false },
 ];
 
 /** The frame around every signed-in page: top bar, sidebar and the page itself. */
