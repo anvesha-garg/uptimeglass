@@ -4,6 +4,7 @@ import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { PublicOnlyRoute } from "./auth/PublicOnlyRoute";
 import { AppShell } from "./components/layout/AppShell";
 import { Dashboard } from "./pages/Dashboard";
+import { Incidents } from "./pages/Incidents";
 import { Login } from "./pages/Login";
 import { MonitorDetail } from "./pages/MonitorDetail";
 import { Monitors } from "./pages/Monitors";
@@ -23,6 +24,7 @@ export function AppRoutes() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/monitors" element={<Monitors />} />
           <Route path="/monitors/:id" element={<MonitorDetail />} />
+          <Route path="/incidents" element={<Incidents />} />
         </Route>
       </Route>
       <Route path="/styleguide" element={<StyleGuide />} />
