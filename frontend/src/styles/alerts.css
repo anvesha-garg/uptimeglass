@@ -1,0 +1,71 @@
+/* ---------- Alert channels ---------- */
+.channel-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.channel-card__main {
+  flex: 1 1 260px;
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.channel-card__link {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.channel-card__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.secret {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--glass-tint);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Choosing channels for a monitor ---------- */
+.channel-picks {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.channel-picks__group {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.channel-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Small links on the dashboard ---------- */
+a.attention__name {
+  color: inherit;
+}
+
+.stat__more {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
