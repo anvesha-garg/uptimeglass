@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import type { Bucket, TimeWindow } from "../api/monitorDetail";
+import { MonitorAlerts } from "../components/alerts/MonitorAlerts";
 import { GlassButton } from "../components/glass/GlassButton";
 import { GlassCard } from "../components/glass/GlassCard";
 import { Skeleton } from "../components/glass/Skeleton";
@@ -162,6 +163,13 @@ export function MonitorDetail() {
           Incidents
         </h2>
         <Loadable query={incidents}>{(data) => <MonitorIncidents incidents={data.items} />}</Loadable>
+      </GlassCard>
+
+      <GlassCard aria-labelledby="alerts-heading">
+        <h2 id="alerts-heading" className="section-title">
+          Alert channels
+        </h2>
+        <MonitorAlerts monitorId={id} />
       </GlassCard>
     </>
   );
