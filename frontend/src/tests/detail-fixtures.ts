@@ -57,6 +57,8 @@ export const KEYS = {
   heat: "GET /api/v1/monitors/m1/timeseries?window=90d&bucket=day",
   checks: "GET /api/v1/monitors/m1/checks?limit=20",
   incidents: "GET /api/v1/incidents?monitor_id=m1&limit=10",
+  channels: "GET /api/v1/alert-channels",
+  monitorChannels: "GET /api/v1/monitors/m1/alert-channels",
 };
 
 /** A signed-in visitor looking at monitor m1, with data for every section. */
@@ -72,6 +74,8 @@ export function detailRoutes(overrides: Record<string, Handler> = {}): Record<st
       json(200, { window: "90d", bucket: "day", points: [makePoint({ time: "2026-01-01T00:00:00Z" })] }),
     [KEYS.checks]: () => json(200, { items: CHECKS, total: 2, limit: 20, offset: 0 }),
     [KEYS.incidents]: () => json(200, { items: [], total: 0, limit: 10, offset: 0 }),
+    [KEYS.channels]: () => json(200, { items: [], total: 0 }),
+    [KEYS.monitorChannels]: () => json(200, { items: [], total: 0 }),
     ...overrides,
   };
 }

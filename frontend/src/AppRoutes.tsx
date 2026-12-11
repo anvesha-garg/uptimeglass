@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { PublicOnlyRoute } from "./auth/PublicOnlyRoute";
 import { AppShell } from "./components/layout/AppShell";
+import { AlertChannels } from "./pages/AlertChannels";
 import { Dashboard } from "./pages/Dashboard";
 import { Incidents } from "./pages/Incidents";
 import { Login } from "./pages/Login";
@@ -25,6 +26,7 @@ export function AppRoutes() {
           <Route path="/monitors" element={<Monitors />} />
           <Route path="/monitors/:id" element={<MonitorDetail />} />
           <Route path="/incidents" element={<Incidents />} />
+          <Route path="/alerts" element={<AlertChannels />} />
         </Route>
       </Route>
       <Route path="/styleguide" element={<StyleGuide />} />

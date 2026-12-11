@@ -17,16 +17,26 @@ function StatCard({
   label,
   value,
   tone,
+  href,
+  hrefLabel,
 }: {
   id: string;
   label: string;
   value: ReactNode;
   tone?: "up" | "degraded" | "down";
+  /** An optional link under the number, for example to the matching list. */
+  href?: string;
+  hrefLabel?: string;
 }) {
   return (
     <GlassCard className={cx("stat", tone && `stat--${tone}`)} data-testid={`stat-${id}`}>
       <span className="stat__label">{label}</span>
       <span className="stat__value">{value}</span>
+      {href && (
+        <Link className="stat__more" to={href}>
+          {hrefLabel}
+        </Link>
+      )}
     </GlassCard>
   );
 }
@@ -89,7 +99,9 @@ export function Dashboard() {
       <ul className="attention">
         {attention.map((monitor) => (
           <li key={monitor.id} className="attention__item">
-            <span className="attention__name">{monitor.name}</span>
+            <Link className="attention__name" to={`/monitors/${monitor.id}`}>
+              {monitor.name}
+            </Link>
             <StatusBadge status={monitor.status} />
             <span className="page-sub">Checked {timeAgo(monitor.last_checked_at)}</span>
           </li>
@@ -109,7 +121,13 @@ export function Dashboard() {
         <StatCard id="up" label="Up" value={number(count("UP"))} tone="up" />
         <StatCard id="degraded" label="Degraded" value={number(count("DEGRADED"))} tone="degraded" />
         <StatCard id="down" label="Down" value={number(count("DOWN"))} tone="down" />
-        <StatCard id="incidents" label="Open incidents" value={incidentValue} />
+        <StatCard
+          id="incidents"
+          label="Open incidents"
+          value={incidentValue}
+          href="/incidents?status=open"
+          hrefLabel="View open incidents"
+        />
       </section>
 
       <GlassCard aria-labelledby="attention-heading">
