@@ -9,6 +9,7 @@ import signal
 
 from app.core.config import settings
 from app.db.session import SessionLocal, engine
+from app.realtime.bus import close_bus
 from app.worker.retention_loop import run_retention_loop
 from app.worker.scheduler import run_forever
 from app.worker.telegram_poller import run_telegram_polling
@@ -36,6 +37,7 @@ async def main() -> None:
     try:
         await asyncio.gather(*jobs)
     finally:
+        await close_bus()
         await engine.dispose()
         logger.info("Worker stopped.")
 

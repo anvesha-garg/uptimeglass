@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.alerts.dispatcher import dispatch_recorded
 from app.models import Monitor
+from app.realtime.events import publish_recorded
 from app.services.checker import CheckOutcome, run_check
 from app.services.results import RecordedCheck, record_check
 
@@ -45,6 +46,8 @@ class MonitorSnapshot:
 Checker = Callable[[MonitorSnapshot], Awaitable[CheckOutcome]]
 # Takes the session factory and a recorded check, and sends any alerts it calls for.
 Notifier = Callable[[SessionFactory, RecordedCheck], Awaitable[object]]
+# Takes a recorded check and sends the live update to the owner's open browser tabs.
+Publisher = Callable[[RecordedCheck], Awaitable[object]]
 
 
 async def default_checker(snapshot: MonitorSnapshot) -> CheckOutcome:
@@ -98,6 +101,7 @@ async def _check_and_record(
     snapshot: MonitorSnapshot,
     checker: Checker,
     notifier: Notifier,
+    publisher: Publisher,
     semaphore: asyncio.Semaphore,
     record_now: datetime | None,
 ) -> None:
@@ -113,8 +117,15 @@ async def _check_and_record(
             logger.exception("Check failed to complete for monitor %s", snapshot.id)
             return
 
-    # Alerts are sent after the semaphore is released, so a slow webhook holds no check slot.
+    # Live updates and alerts go out after the semaphore is released, so a slow webhook
+    # holds no check slot. The live update goes first: it is fast, and a person watching the
+    # dashboard should not wait for emails.
     if recorded is not None:
+        try:
+            await publisher(recorded)
+        except Exception:
+            # A live-update problem must never affect checking or alerts.
+            logger.exception("Publishing the live update failed for monitor %s", snapshot.id)
         try:
             await notifier(session_factory, recorded)
         except Exception:
@@ -127,6 +138,7 @@ async def run_cycle(
     checker: Checker = default_checker,
     *,
     notifier: Notifier = dispatch_recorded,
+    publisher: Publisher = publish_recorded,
     now: datetime | None = None,
     max_concurrent: int = MAX_CONCURRENT_CHECKS,
     batch_size: int = BATCH_SIZE,
@@ -143,7 +155,10 @@ async def run_cycle(
 
     semaphore = asyncio.Semaphore(max_concurrent)
     await asyncio.gather(
-        *(_check_and_record(session_factory, s, checker, notifier, semaphore, now) for s in claimed)
+        *(
+            _check_and_record(session_factory, s, checker, notifier, publisher, semaphore, now)
+            for s in claimed
+        )
     )
     return len(claimed)
 
@@ -154,12 +169,13 @@ async def run_forever(
     *,
     checker: Checker = default_checker,
     notifier: Notifier = dispatch_recorded,
+    publisher: Publisher = publish_recorded,
     poll_interval: float = POLL_INTERVAL_SECONDS,
 ) -> None:
     """Run cycles until stop_event is set. Errors are logged and the loop keeps going."""
     while not stop_event.is_set():
         try:
-            await run_cycle(session_factory, checker, notifier=notifier)
+            await run_cycle(session_factory, checker, notifier=notifier, publisher=publisher)
         except Exception:
             # For example the database is briefly down. Try again on the next round.
             logger.exception("Scheduler cycle failed")
