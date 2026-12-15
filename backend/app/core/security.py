@@ -53,8 +53,8 @@ def create_access_token(user_id: UUID) -> str:
     return jwt.encode(payload, settings.jwt_secret, algorithm=ALGORITHM)
 
 
-def decode_access_token(token: str) -> UUID:
-    """Return the user id inside a valid access token, or raise a 401 AppError."""
+def decode_access_token_claims(token: str) -> tuple[UUID, datetime]:
+    """Return the user id and the expiry time of a valid access token, or raise a 401 AppError."""
     try:
         # algorithms=[...] is required: it blocks "alg: none" and algorithm-swap attacks.
         payload = jwt.decode(
@@ -65,9 +65,14 @@ def decode_access_token(token: str) -> UUID:
         )
         if payload.get("type") != ACCESS_TOKEN_TYPE:
             raise jwt.InvalidTokenError("wrong token type")
-        return UUID(payload["sub"])
+        return UUID(payload["sub"]), datetime.fromtimestamp(payload["exp"], UTC)
     except (jwt.InvalidTokenError, ValueError):
         raise AppError(401, "invalid_token", "Invalid or expired access token.") from None
+
+
+def decode_access_token(token: str) -> UUID:
+    """Return the user id inside a valid access token, or raise a 401 AppError."""
+    return decode_access_token_claims(token)[0]
 
 
 def generate_refresh_token() -> str:
