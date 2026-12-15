@@ -5,10 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.v1 import alerts, analytics, auth, checks, health, incidents, monitors
+from app.api.v1 import alerts, analytics, auth, checks, health, incidents, monitors, ws
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
 from app.db.session import SessionLocal, engine
+from app.realtime.bus import close_bus
 from app.worker.retention_loop import run_retention_loop
 from app.worker.scheduler import run_forever
 from app.worker.telegram_poller import run_telegram_polling
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await asyncio.wait_for(asyncio.gather(*workers), timeout=WORKER_STOP_TIMEOUT_SECONDS)
         except TimeoutError:
             logger.warning("Embedded worker did not stop in time.")
+    await close_bus()
     await engine.dispose()
 
 
@@ -53,3 +55,4 @@ app.include_router(incidents.router, prefix="/api/v1")
 app.include_router(alerts.router, prefix="/api/v1")
 app.include_router(analytics.router, prefix="/api/v1")
 app.include_router(checks.router, prefix="/api/v1")
+app.include_router(ws.router, prefix="/api/v1")

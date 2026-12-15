@@ -6,6 +6,7 @@ channel as verified and remember the chat id.
 
 import asyncio
 import logging
+from uuid import UUID
 
 import httpx
 from sqlalchemy import select
@@ -15,6 +16,7 @@ from app.alerts.message import AlertSendError
 from app.alerts.telegram import get_updates, send_telegram
 from app.core.config import settings
 from app.models import AlertChannel
+from app.realtime.events import publish_channel_updated
 
 logger = logging.getLogger(__name__)
 
@@ -34,8 +36,15 @@ def extract_link(update: dict) -> tuple[int, str] | None:
     return chat["id"], parts[1]
 
 
-async def process_updates(db: AsyncSession, updates: list[dict]) -> list[int]:
-    """Verify the matching channels. Returns the chat ids that were just linked."""
+async def process_updates(
+    db: AsyncSession,
+    updates: list[dict],
+    linked_channels: list[tuple[UUID, UUID]] | None = None,
+) -> list[int]:
+    """Verify the matching channels. Returns the chat ids that were just linked.
+
+    If a list is given, (user id, channel id) of every linked channel is added to it.
+    """
     linked: list[int] = []
     for update in updates:
         link = extract_link(update)
@@ -56,6 +65,8 @@ async def process_updates(db: AsyncSession, updates: list[dict]) -> list[int]:
         channel.config = {"chat_id": chat_id}  # the one-time code is dropped
         channel.is_verified = True
         linked.append(chat_id)
+        if linked_channels is not None:
+            linked_channels.append((channel.user_id, channel.id))
     await db.commit()
     return linked
 
@@ -69,8 +80,12 @@ async def poll_once(
     updates = await get_updates(offset, client)
     if not updates:
         return offset
+    linked_channels: list[tuple[UUID, UUID]] = []
     async with session_factory() as db:
-        linked = await process_updates(db, updates)
+        linked = await process_updates(db, updates, linked_channels)
+    for user_id, channel_id in linked_channels:
+        # Lets an open browser tab show "Verified" at once.
+        await publish_channel_updated(user_id, channel_id)
     for chat_id in linked:
         try:
             await send_telegram(chat_id, "Linked! You will get UptimeGlass alerts here.", client)

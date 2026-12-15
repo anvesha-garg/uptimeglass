@@ -19,6 +19,8 @@ class RecordedCheck:
     transition: Transition
     opened: Incident | None  # set only when this check opened an incident
     resolved: Incident | None  # set only when this check resolved one
+    user_id: UUID  # the monitor's owner, so live updates go to the right person
+    monitor_status: str  # the monitor's status after this check
 
 
 async def _open_incident(db: AsyncSession, monitor_id: UUID) -> Incident | None:
@@ -100,4 +102,11 @@ async def record_check(
             resolved.resolved_at = now
 
     await db.commit()
-    return RecordedCheck(result=result, transition=transition, opened=opened, resolved=resolved)
+    return RecordedCheck(
+        result=result,
+        transition=transition,
+        opened=opened,
+        resolved=resolved,
+        user_id=monitor.user_id,
+        monitor_status=monitor.status,
+    )
