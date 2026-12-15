@@ -12,6 +12,8 @@ assert TEST_DATABASE_URL.rsplit("/", 1)[-1].endswith("_test"), "Test DB name mus
 
 os.environ["ENV"] = "test"
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# An empty REDIS_URL switches live updates off, so no test needs a Redis server.
+os.environ["REDIS_URL"] = ""
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-characters-long"
 
 import pytest  # noqa: E402
