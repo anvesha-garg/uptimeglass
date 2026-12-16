@@ -1,0 +1,45 @@
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.live-indicator__dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.live-indicator--live {
+  color: var(--status-up-text);
+}
+.live-indicator--live .live-indicator__dot {
+  background: var(--status-up);
+}
+.live-indicator--offline {
+  color: var(--status-degraded-text);
+}
+.live-indicator--offline .live-indicator__dot {
+  background: var(--status-degraded);
+}
+.live-indicator--connecting .live-indicator__dot {
+  animation: live-pulse 1.2s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-indicator--connecting .live-indicator__dot {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  .live-indicator {
+    font-size: 0.8125rem;
+  }
+}
