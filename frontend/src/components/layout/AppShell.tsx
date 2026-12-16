@@ -4,7 +4,9 @@ import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../auth/auth-context";
 import { useTheme } from "../../hooks/useTheme";
 import { cx } from "../../lib/cx";
+import { LiveUpdatesProvider } from "../../realtime/LiveUpdatesProvider";
 import { GlassButton } from "../glass/GlassButton";
+import { LiveIndicator } from "./LiveIndicator";
 import { Navbar } from "./Navbar";
 
 const NAV = [
@@ -27,39 +29,46 @@ export function AppShell() {
   }
 
   return (
-    <div className="app-shell">
-      <Navbar>
-        <span className="app-shell__user">{user?.email}</span>
-        <GlassButton variant="secondary" onClick={toggle}>
-          Switch to {next} theme
-        </GlassButton>
-        <GlassButton variant="secondary" loading={signingOut} onClick={onLogout}>
-          Log out
-        </GlassButton>
-      </Navbar>
+    <LiveUpdatesProvider>
+      <div className="app-shell">
+        <Navbar>
+          <LiveIndicator />
+          <span className="app-shell__user">{user?.email}</span>
+          <GlassButton variant="secondary" onClick={toggle}>
+            Switch to {next} theme
+          </GlassButton>
+          <GlassButton
+            variant="secondary"
+            loading={signingOut}
+            onClick={onLogout}
+          >
+            Log out
+          </GlassButton>
+        </Navbar>
 
-      <div className="app-shell__body">
-        <nav className="glass sidebar app-shell__nav" aria-label="Main">
-          <ul>
-            {NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cx("sidebar__link", isActive && "sidebar__link--active")
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <main className="app-shell__main">
-          <Outlet />
-        </main>
+        <div className="app-shell__body">
+          <nav className="glass sidebar app-shell__nav" aria-label="Main">
+            <ul>
+              {NAV.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      cx("sidebar__link", isActive && "sidebar__link--active")
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <main className="app-shell__main">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </LiveUpdatesProvider>
   );
 }

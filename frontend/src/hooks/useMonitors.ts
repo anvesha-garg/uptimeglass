@@ -10,21 +10,26 @@ import {
   updateMonitor,
 } from "../api/monitors";
 import type { MonitorInput } from "../api/monitors";
+import { usePollInterval } from "../realtime/live-context";
 
 export const MONITORS_KEY = ["monitors"] as const;
 
-// Phase 8 replaces polling with live WebSocket events.
-const POLL_MS = 15_000;
-
 export function useMonitors() {
-  return useQuery({ queryKey: MONITORS_KEY, queryFn: listMonitors, refetchInterval: POLL_MS });
+  // Live events refresh this; the slow poll only runs while the connection is down.
+  const refetchInterval = usePollInterval();
+  return useQuery({
+    queryKey: MONITORS_KEY,
+    queryFn: listMonitors,
+    refetchInterval,
+  });
 }
 
 export function useOpenIncidentCount() {
+  const refetchInterval = usePollInterval();
   return useQuery({
     queryKey: ["incidents", "open-count"],
     queryFn: countOpenIncidents,
-    refetchInterval: POLL_MS,
+    refetchInterval,
   });
 }
 
@@ -44,7 +49,13 @@ export type MonitorAction = "pause" | "resume" | "delete";
 export function useMonitorAction() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, action }: { id: string; action: MonitorAction }) => {
+    mutationFn: async ({
+      id,
+      action,
+    }: {
+      id: string;
+      action: MonitorAction;
+    }) => {
       if (action === "delete") await deleteMonitor(id);
       else if (action === "pause") await pauseMonitor(id);
       else await resumeMonitor(id);

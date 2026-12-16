@@ -11,22 +11,26 @@ import {
   verifyChannel,
 } from "../api/alertChannels";
 import type { ChannelInput } from "../api/alertChannels";
+import { FALLBACK_POLL_MS, useLiveStatus } from "../realtime/live-context";
 
 export const CHANNELS_KEY = ["alert-channels"] as const;
 
-// Phase 8 replaces polling with live WebSocket events.
-const POLL_MS = 15_000;
-// While a Telegram channel waits for the bot to link it, look more often.
+// While a Telegram channel waits for the bot to link it, and the live connection is
+// down, look more often. (When live, the "channel.updated" event does this for us.)
 const LINK_POLL_MS = 5_000;
 
 export function useChannels() {
+  const live = useLiveStatus() === "live";
   return useQuery({
     queryKey: CHANNELS_KEY,
     queryFn: listChannels,
-    refetchInterval: (query) =>
-      query.state.data?.items.some((c) => c.type === "telegram" && !c.is_verified)
-        ? LINK_POLL_MS
-        : POLL_MS,
+    refetchInterval: (query) => {
+      if (live) return false;
+      const linking = query.state.data?.items.some(
+        (c) => c.type === "telegram" && !c.is_verified,
+      );
+      return linking ? LINK_POLL_MS : FALLBACK_POLL_MS;
+    },
   });
 }
 
@@ -57,7 +61,8 @@ export function useSendCode() {
 export function useVerifyChannel() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, code }: { id: string; code: string }) => verifyChannel(id, code),
+    mutationFn: ({ id, code }: { id: string; code: string }) =>
+      verifyChannel(id, code),
     onSuccess: () => client.invalidateQueries({ queryKey: CHANNELS_KEY }),
   });
 }
@@ -76,8 +81,11 @@ export function useMonitorChannels(monitorId: string) {
 export function useSetMonitorChannels(monitorId: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (channelIds: string[]) => setMonitorChannels(monitorId, channelIds),
+    mutationFn: (channelIds: string[]) =>
+      setMonitorChannels(monitorId, channelIds),
     onSuccess: () =>
-      client.invalidateQueries({ queryKey: ["monitor", monitorId, "alert-channels"] }),
+      client.invalidateQueries({
+        queryKey: ["monitor", monitorId, "alert-channels"],
+      }),
   });
 }
