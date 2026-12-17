@@ -5,7 +5,19 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.v1 import alerts, analytics, auth, checks, health, incidents, monitors, ws
+from app.api.v1 import (
+    alerts,
+    analytics,
+    auth,
+    checks,
+    health,
+    incidents,
+    monitors,
+    public,
+    status_pages,
+    ws,
+)
+from app.core.cache import close_cache
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
 from app.db.session import SessionLocal, engine
@@ -41,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         except TimeoutError:
             logger.warning("Embedded worker did not stop in time.")
     await close_bus()
+    await close_cache()
     await engine.dispose()
 
 
@@ -55,4 +68,6 @@ app.include_router(incidents.router, prefix="/api/v1")
 app.include_router(alerts.router, prefix="/api/v1")
 app.include_router(analytics.router, prefix="/api/v1")
 app.include_router(checks.router, prefix="/api/v1")
+app.include_router(status_pages.router, prefix="/api/v1")
+app.include_router(public.router, prefix="/api/v1")
 app.include_router(ws.router, prefix="/api/v1")
