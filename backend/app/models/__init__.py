@@ -5,6 +5,7 @@ from app.models.incident import Incident
 from app.models.monitor import Monitor
 from app.models.refresh_token import RefreshToken
 from app.models.rollup import CheckRollupHourly
+from app.models.status_page import StatusPage, StatusPageMonitor
 from app.models.user import User
 
 __all__ = [
@@ -16,5 +17,7 @@ __all__ = [
     "Monitor",
     "MonitorAlertChannel",
     "RefreshToken",
+    "StatusPage",
+    "StatusPageMonitor",
     "User",
 ]
