@@ -14,6 +14,7 @@ const NAV = [
   { to: "/monitors", label: "Monitors", end: false },
   { to: "/incidents", label: "Incidents", end: false },
   { to: "/alerts", label: "Alerts", end: false },
+  { to: "/status-pages", label: "Status pages", end: false },
 ];
 
 /** The frame around every signed-in page: top bar, sidebar and the page itself. */

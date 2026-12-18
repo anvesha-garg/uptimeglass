@@ -11,6 +11,7 @@ import { MonitorDetail } from "./pages/MonitorDetail";
 import { Monitors } from "./pages/Monitors";
 import { NotFound } from "./pages/NotFound";
 import { Register } from "./pages/Register";
+import { StatusPages } from "./pages/StatusPages";
 import { StyleGuide } from "./pages/StyleGuide";
 
 export function AppRoutes() {
@@ -27,6 +28,7 @@ export function AppRoutes() {
           <Route path="/monitors/:id" element={<MonitorDetail />} />
           <Route path="/incidents" element={<Incidents />} />
           <Route path="/alerts" element={<AlertChannels />} />
+          <Route path="/status-pages" element={<StatusPages />} />
         </Route>
       </Route>
       <Route path="/styleguide" element={<StyleGuide />} />
