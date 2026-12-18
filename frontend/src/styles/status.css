@@ -1,0 +1,176 @@
+/* ---------- Status pages: management ---------- */
+.picker {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.picker__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--glass-tint);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.picker__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.picker__buttons,
+.picker__available {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+/* ---------- The public page ---------- */
+.status-page {
+  display: grid;
+  gap: var(--space-4);
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: var(--space-4);
+  min-height: 100vh;
+  align-content: start;
+}
+
+.status-page h1 {
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+.status-page__tools {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.status-page__foot {
+  text-align: center;
+  padding-bottom: var(--space-4);
+}
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-left: 6px solid var(--text-muted);
+}
+
+.status-banner__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+
+.status-banner__text {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.status-banner--ok {
+  border-left-color: var(--status-up);
+  color: var(--status-up-text);
+}
+.status-banner--warn {
+  border-left-color: var(--status-degraded);
+  color: var(--status-degraded-text);
+}
+.status-banner--bad {
+  border-left-color: var(--status-down);
+  color: var(--status-down-text);
+}
+.status-banner--muted {
+  color: var(--text-muted);
+}
+
+.status-services,
+.status-incidents {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-service {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.status-service__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.status-service__name {
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.status-incident {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* 90 thin bars that always fit on one line, even at 360px wide. */
+.status-bars {
+  display: grid;
+  grid-template-columns: repeat(90, minmax(0, 1fr));
+  gap: 2px;
+  height: 2rem;
+}
+
+.status-bar {
+  border-radius: 2px;
+}
+
+.status-bar.heat--none {
+  background: var(--glass-tint);
+}
+
+.status-bars__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+@media (min-width: 720px) {
+  .picker__row {
+    grid-template-columns: minmax(120px, 1fr) minmax(140px, 1fr) auto;
+    align-items: center;
+  }
+}
