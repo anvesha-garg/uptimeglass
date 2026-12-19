@@ -4,6 +4,8 @@ import { Link, useParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import type { Bucket, TimeWindow } from "../api/monitorDetail";
+import { AskPanel } from "../components/ai/AskPanel";
+import { ExplainPanel } from "../components/ai/ExplainPanel";
 import { MonitorAlerts } from "../components/alerts/MonitorAlerts";
 import { GlassButton } from "../components/glass/GlassButton";
 import { GlassCard } from "../components/glass/GlassCard";
@@ -14,6 +16,7 @@ import { Loadable } from "../components/monitors/Loadable";
 import { MonitorIncidents } from "../components/monitors/MonitorIncidents";
 import { RecentChecks } from "../components/monitors/RecentChecks";
 import { UptimeHeatmap } from "../components/monitors/UptimeHeatmap";
+import { useAiEnabled } from "../hooks/useAi";
 import {
   useChecks,
   useMonitor,
@@ -48,6 +51,7 @@ export function MonitorDetail() {
   const { id = "" } = useParams();
   const [range, setRange] = useState<TimeWindow>("24h");
   const bucket = BUCKET[range];
+  const aiEnabled = useAiEnabled();
 
   const monitor = useMonitor(id);
   const summary = useSummary(id, range);
@@ -142,7 +146,24 @@ export function MonitorDetail() {
         <Loadable query={series}>
           {(data) => <LatencyChart points={data.points} bucket={bucket} />}
         </Loadable>
+        {/* AI explains at most 30 days. key= resets the answer when the range changes. */}
+        {aiEnabled && (
+          <ExplainPanel
+            key={range}
+            monitorId={id}
+            window={range === "90d" ? "30d" : range}
+          />
+        )}
       </GlassCard>
+
+      {aiEnabled && (
+        <GlassCard aria-labelledby="ask-heading">
+          <h2 id="ask-heading" className="section-title">
+            Ask about this monitor
+          </h2>
+          <AskPanel monitorId={id} />
+        </GlassCard>
+      )}
 
       <GlassCard aria-labelledby="heatmap-heading">
         <h2 id="heatmap-heading" className="section-title">

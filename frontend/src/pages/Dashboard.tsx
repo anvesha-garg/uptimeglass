@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import type { Monitor } from "../api/monitors";
+import { DigestCard } from "../components/ai/DigestCard";
 import { EmptyState } from "../components/glass/EmptyState";
 import { GlassButton } from "../components/glass/GlassButton";
 import { GlassCard } from "../components/glass/GlassCard";
@@ -136,6 +137,8 @@ export function Dashboard() {
         </h2>
         {attentionContent}
       </GlassCard>
+
+      <DigestCard />
     </>
   );
 }
