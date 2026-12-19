@@ -1,0 +1,46 @@
+/* ---------- AI features ---------- */
+.ai-panel {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.ai-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ai-form {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+@media (min-width: 640px) {
+  .ai-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.ai-text {
+  margin: 0;
+  white-space: pre-wrap; /* keep the line breaks the AI wrote; the text itself is escaped */
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.ai-note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.ai-list {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+  font-size: 0.875rem;
+}
