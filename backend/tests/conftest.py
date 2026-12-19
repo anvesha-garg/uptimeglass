@@ -79,3 +79,12 @@ async def client(engine):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def fresh_rate_limit_counters():
+    """Each test starts with empty in-process rate limit counters."""
+    from app.core.ratelimit import reset_local_counters
+
+    reset_local_counters()
+    yield
