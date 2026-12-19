@@ -3,8 +3,10 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.rate_limits import limit_api, limit_public
 from app.api.v1 import (
     ai,
     alerts,
@@ -21,6 +23,7 @@ from app.api.v1 import (
 from app.core.cache import close_cache
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.db.session import SessionLocal, engine
 from app.realtime.bus import close_bus
 from app.worker.retention_loop import run_retention_loop
@@ -58,18 +61,43 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await engine.dispose()
 
 
-app = FastAPI(title="UptimeGlass API", version="0.1.0", lifespan=lifespan)
+# The interactive docs are for development. Production does not publish a map of the API.
+_docs_on = settings.env != "production"
+app = FastAPI(
+    title="UptimeGlass API",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url="/docs" if _docs_on else None,
+    redoc_url="/redoc" if _docs_on else None,
+    openapi_url="/openapi.json" if _docs_on else None,
+)
 register_exception_handlers(app)
+
+# Middleware order: the one added LAST is the outermost. CORS is outermost, so even error
+# responses (401, 429) carry the CORS headers and the browser can read them.
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,  # an exact list, never "*": cookies are involved
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Retry-After"],  # so the frontend can read how long to wait
+    max_age=600,
+)
+
+# Signed-in routes share one per-user limit (per IP when there is no valid token).
+api_limits = [Depends(limit_api)]
 
 # Every route lives under /api/v1.
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
-app.include_router(monitors.router, prefix="/api/v1")
-app.include_router(incidents.router, prefix="/api/v1")
-app.include_router(alerts.router, prefix="/api/v1")
-app.include_router(analytics.router, prefix="/api/v1")
-app.include_router(checks.router, prefix="/api/v1")
+app.include_router(monitors.router, prefix="/api/v1", dependencies=api_limits)
+app.include_router(incidents.router, prefix="/api/v1", dependencies=api_limits)
+app.include_router(alerts.router, prefix="/api/v1", dependencies=api_limits)
+app.include_router(analytics.router, prefix="/api/v1", dependencies=api_limits)
+app.include_router(checks.router, prefix="/api/v1", dependencies=api_limits)
 app.include_router(ai.router, prefix="/api/v1")
-app.include_router(status_pages.router, prefix="/api/v1")
-app.include_router(public.router, prefix="/api/v1")
+app.include_router(status_pages.router, prefix="/api/v1", dependencies=api_limits)
+app.include_router(public.router, prefix="/api/v1", dependencies=[Depends(limit_public)])
 app.include_router(ws.router, prefix="/api/v1")

@@ -1,5 +1,6 @@
 """All configuration comes from environment variables (and the repo-root .env for local dev)."""
 
+import re
 from pathlib import Path
 
 from pydantic import model_validator
@@ -32,6 +33,25 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+
+    @property
+    def cors_origins(self) -> list[str]:
+        """FRONTEND_ORIGIN may hold several origins separated by commas."""
+        return [o.strip().rstrip("/") for o in self.frontend_origin.split(",") if o.strip()]
+
+    @model_validator(mode="after")
+    def check_frontend_origin(self) -> "Settings":
+        # Cookies are sent cross-origin, so a wildcard or a sloppy value must never start up.
+        origins = self.cors_origins
+        if not origins:
+            raise ValueError("FRONTEND_ORIGIN must not be empty.")
+        for origin in origins:
+            if not re.fullmatch(r"https?://[^/\s*,]+", origin):
+                raise ValueError(
+                    f"FRONTEND_ORIGIN has an invalid origin: {origin!r}. "
+                    "Use values like https://app.example.com (no path, no wildcard)."
+                )
+        return self
 
     @model_validator(mode="after")
     def check_jwt_secret(self) -> "Settings":
