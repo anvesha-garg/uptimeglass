@@ -15,6 +15,8 @@ const BACKGROUND: Record<string, Handler> = {
     json(200, { items: [], total: 0, limit: 100, offset: 0 }),
   "GET /api/v1/incidents?status=open&limit=1": () =>
     json(200, { items: [], total: 0, limit: 1, offset: 0 }),
+  // AI is off unless a test says otherwise, so the AI parts of pages stay hidden.
+  "GET /api/v1/ai/status": () => json(200, { enabled: false }),
 };
 
 /** Replaces fetch with fakes, one per "METHOD /path". Unknown requests fail the test. */

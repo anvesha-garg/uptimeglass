@@ -12,6 +12,7 @@ import "./styles/incidents.css";
 import "./styles/alerts.css";
 import "./styles/live.css";
 import "./styles/status.css";
+import "./styles/ai.css";
 import "./components/glass/glass.css";
 import "./components/layout/layout.css";
 
