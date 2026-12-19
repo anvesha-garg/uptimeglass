@@ -9,6 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api import rate_limits
 from app.api.deps import CurrentUser, DbSession
 from app.core.config import settings
 from app.core.errors import AppError
@@ -67,7 +68,8 @@ async def issue_refresh_token(db: AsyncSession, user_id: UUID) -> str:
 
 
 @router.post("/register", response_model=UserOut, status_code=201)
-async def register(body: RegisterRequest, db: DbSession):
+async def register(body: RegisterRequest, request: Request, db: DbSession):
+    await rate_limits.limit_by_ip(request, "register", rate_limits.REGISTER_PER_HOUR, 3600)
     # Hashing is CPU work, so it runs in a thread and does not block other requests.
     password_hash = await asyncio.to_thread(hash_password, body.password)
     user = User(email=body.email, password_hash=password_hash)
@@ -83,7 +85,11 @@ async def register(body: RegisterRequest, db: DbSession):
 
 
 @router.post("/login", response_model=TokenOut)
-async def login(body: LoginRequest, response: Response, db: DbSession):
+async def login(body: LoginRequest, request: Request, response: Response, db: DbSession):
+    # Before the slow password check, so guessing is cheap to stop. Two limits: one per
+    # address, and one per account (guessing one account from many addresses).
+    await rate_limits.limit_by_ip(request, "login", rate_limits.LOGIN_PER_IP_15MIN, 900)
+    await rate_limits.limit_login_email(body.email)
     user = await db.scalar(select(User).where(User.email == body.email))
     hash_to_check = user.password_hash if user else DUMMY_HASH
     password_ok = await asyncio.to_thread(verify_password, body.password, hash_to_check)
@@ -99,6 +105,7 @@ async def login(body: LoginRequest, response: Response, db: DbSession):
 
 @router.post("/refresh", response_model=TokenOut)
 async def refresh(request: Request, response: Response, db: DbSession):
+    await rate_limits.limit_by_ip(request, "refresh", rate_limits.REFRESH_PER_MINUTE, 60)
     raw_token = request.cookies.get(REFRESH_COOKIE)
     if not raw_token:
         raise invalid_refresh_token()

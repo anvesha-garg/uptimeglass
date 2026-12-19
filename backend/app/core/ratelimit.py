@@ -4,13 +4,22 @@ If Redis is empty or down we do NOT block users (fail open), but we still count 
 process, so a broken cache cannot turn into unlimited paid AI calls. Phase 11 reuses this.
 """
 
+import logging
 import time
 
 from app.core.cache import InMemoryCache, cache_incr
 from app.core.errors import AppError
 
+logger = logging.getLogger(__name__)
+
 # Used only when the shared cache is unavailable.
 _local = InMemoryCache()
+
+
+def reset_local_counters() -> None:
+    """For tests: forget the in-process counters."""
+    global _local
+    _local = InMemoryCache()
 
 
 async def enforce_rate_limit(scope: str, subject: str, limit: int, window_seconds: int) -> None:
@@ -23,9 +32,10 @@ async def enforce_rate_limit(scope: str, subject: str, limit: int, window_second
         count = await _local.incr(key, window_seconds)
     if count > limit:
         retry_after = max(1, int(window_seconds - now % window_seconds))
+        logger.warning("Rate limit hit: scope=%s", scope)  # never the subject: it may be an email
         raise AppError(
             429,
             "rate_limited",
-            "Too many AI requests. Please try again later.",
+            "Too many requests. Please try again later.",
             headers={"Retry-After": str(retry_after)},
         )
