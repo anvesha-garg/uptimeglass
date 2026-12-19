@@ -19,6 +19,7 @@ class Cache(Protocol):
     async def get(self, key: str) -> str | None: ...
     async def set(self, key: str, value: str, ttl_seconds: int) -> None: ...
     async def delete(self, *keys: str) -> None: ...
+    async def incr(self, key: str, ttl_seconds: int) -> int: ...
 
 
 class InMemoryCache:
@@ -42,6 +43,19 @@ class InMemoryCache:
         for key in keys:
             self._data.pop(key, None)
 
+    async def incr(self, key: str, ttl_seconds: int) -> int:
+        now = time.monotonic()
+        if len(self._data) > 10_000:
+            # Rarely needed, but keeps a long-running process from growing forever.
+            self._data = {k: v for k, v in self._data.items() if v[1] > now}
+        item = self._data.get(key)
+        if item is None or now >= item[1]:
+            self._data[key] = ("1", now + ttl_seconds)
+            return 1
+        count = int(item[0]) + 1
+        self._data[key] = (str(count), item[1])  # the expiry time stays the same
+        return count
+
 
 class RedisCache:
     def __init__(self, url: str) -> None:
@@ -59,6 +73,13 @@ class RedisCache:
     async def delete(self, *keys: str) -> None:
         if keys:
             await self._client.delete(*keys)
+
+    async def incr(self, key: str, ttl_seconds: int) -> int:
+        async with self._client.pipeline(transaction=True) as pipe:
+            pipe.incr(key)
+            pipe.expire(key, ttl_seconds)
+            count, _ = await pipe.execute()
+        return int(count)
 
     async def close(self) -> None:
         await self._client.aclose()
@@ -117,3 +138,15 @@ async def cache_delete(*keys: str) -> None:
         await cache.delete(*keys)
     except Exception as error:
         logger.warning("Cache delete failed: %s", error)
+
+
+async def cache_incr(key: str, ttl_seconds: int) -> int | None:
+    """Add one to a counter. None means "no counter available" (the caller decides what to do)."""
+    cache = get_cache()
+    if cache is None:
+        return None
+    try:
+        return await cache.incr(key, ttl_seconds)
+    except Exception as error:
+        logger.warning("Cache counter failed: %s", error)
+        return None
