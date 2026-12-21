@@ -23,6 +23,8 @@ from app.api.v1 import (
 from app.core.cache import close_cache
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
+from app.core.logging import configure_logging
+from app.core.request_context import RequestContextMiddleware
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.db.session import SessionLocal, engine
 from app.realtime.bus import close_bus
@@ -30,6 +32,7 @@ from app.worker.retention_loop import run_retention_loop
 from app.worker.scheduler import run_forever
 from app.worker.telegram_poller import run_telegram_polling
 
+configure_logging()
 logger = logging.getLogger(__name__)
 
 # How long shutdown waits for the embedded worker to finish its current cycle.
@@ -73,8 +76,8 @@ app = FastAPI(
 )
 register_exception_handlers(app)
 
-# Middleware order: the one added LAST is the outermost. CORS is outermost, so even error
-# responses (401, 429) carry the CORS headers and the browser can read them.
+# Middleware order: the one added LAST is the outermost. CORS wraps the security headers, so
+# even error responses (401, 429) carry the CORS headers and the browser can read them.
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
@@ -82,9 +85,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
-    expose_headers=["Retry-After"],  # so the frontend can read how long to wait
+    expose_headers=["Retry-After", "X-Request-ID"],  # so the frontend can read them
     max_age=600,
 )
+# Outermost of all: every response, even a CORS refusal, gets a request id and a log line.
+app.add_middleware(RequestContextMiddleware)
 
 # Signed-in routes share one per-user limit (per IP when there is no valid token).
 api_limits = [Depends(limit_api)]
