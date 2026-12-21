@@ -8,6 +8,7 @@ import logging
 import signal
 
 from app.core.config import settings
+from app.core.logging import configure_logging
 from app.db.session import SessionLocal, engine
 from app.realtime.bus import close_bus
 from app.worker.retention_loop import run_retention_loop
@@ -43,7 +44,7 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    configure_logging()
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
