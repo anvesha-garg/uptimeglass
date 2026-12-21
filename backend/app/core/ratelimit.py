@@ -32,7 +32,9 @@ async def enforce_rate_limit(scope: str, subject: str, limit: int, window_second
         count = await _local.incr(key, window_seconds)
     if count > limit:
         retry_after = max(1, int(window_seconds - now % window_seconds))
-        logger.warning("Rate limit hit: scope=%s", scope)  # never the subject: it may be an email
+        # DEBUG: the access log already shows every 429, and an attack must not double the logs.
+        # Never log the subject: it may be an email address.
+        logger.debug("Rate limit hit: scope=%s", scope)
         raise AppError(
             429,
             "rate_limited",

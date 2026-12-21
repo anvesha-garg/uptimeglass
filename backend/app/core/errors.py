@@ -74,10 +74,19 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
 
 async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
     # Log the details for us, but never show them to the client.
-    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    extra = {}
+    headers = {}
+    request_id = request.scope.get("request_id")
+    if request_id:
+        # The request middleware sits inside this handler, so it never sees this response.
+        # Pass the id along by hand, to the log line and to the client (who can quote it).
+        extra["request_id"] = request_id
+        headers["X-Request-ID"] = request_id
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path, extra=extra)
     return JSONResponse(
         status_code=500,
         content=error_body("internal_error", "Something went wrong on our side."),
+        headers=headers,
     )
 
 
