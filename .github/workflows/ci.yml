@@ -95,6 +95,16 @@ jobs:
         run: docker compose up -d --wait --wait-timeout 90
       - name: Show container status
         run: docker compose ps
+      - name: Build the production images (not pushed)
+        # Dummy values: they only satisfy the required-variable checks in the compose file.
+        env:
+          POSTGRES_PASSWORD: ci-only
+          JWT_SECRET: ci-only-ci-only-ci-only-ci-only-ci-only
+          FRONTEND_ORIGIN: http://127.0.0.1
+        run: |
+          cp .env.production.example .env.production
+          docker compose -f docker-compose.prod.yml --env-file .env.production config -q
+          docker compose -f docker-compose.prod.yml --env-file .env.production build
       - name: Clean up
         if: always()
         run: docker compose down -v
