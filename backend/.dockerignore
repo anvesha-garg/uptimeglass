@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+tests/
+scripts/
+requirements-dev.txt
+pyproject.toml
+.env
+.env.*
+Dockerfile
+.dockerignore
