@@ -6,17 +6,7 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="description" content="UptimeGlass: website uptime and performance monitoring." />
     <title>UptimeGlass</title>
-    <script>
-      // Runs before the first paint, so the saved theme never flashes the wrong colors.
-      try {
-        var saved = localStorage.getItem("uptimeglass-theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.setAttribute("data-theme", saved);
-        }
-      } catch (error) {
-        /* storage can be blocked: the default dark theme is fine */
-      }
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
