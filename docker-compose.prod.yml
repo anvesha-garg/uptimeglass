@@ -1,0 +1,89 @@
+# Production stack. Run from the repo root:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Only the "web" service is reachable from outside. The database, Redis and the API live on a
+# private network and publish no ports.
+name: uptimeglass-prod # a different project name, so it never touches the dev containers
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m" # Docker keeps logs forever by default. Keep at most 3 x 10 MB each.
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: uptimeglass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: uptimeglass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uptimeglass -d uptimeglass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    # Redis only holds cache, rate-limit counters and pub/sub: nothing is saved to disk,
+    # and the memory is capped (keys that expire are removed first).
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: ghcr.io/anvesha-garg/uptimeglass-api:${IMAGE_TAG:-latest}
+    build: ./backend
+    restart: unless-stopped
+    logging: *default-logging
+    env_file: .env.production # optional settings (Groq, Telegram, SMTP, token lifetimes)
+    environment:
+      ENV: production
+      RUN_EMBEDDED_WORKER: "true" # one process: API + scheduler + Telegram + retention
+      DATABASE_URL: postgresql+asyncpg://uptimeglass:${POSTGRES_PASSWORD}@db:5432/uptimeglass
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.production}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?Set FRONTEND_ORIGIN in .env.production}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/anvesha-garg/uptimeglass-web:${IMAGE_TAG:-latest}
+    build: ./frontend
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data # the HTTPS certificates live here: keep this volume
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  default:
+    ipam:
+      config:
+        # A fixed private network, so the API can trust X-Forwarded-For from this range only.
+        - subnet: 172.30.10.0/24
