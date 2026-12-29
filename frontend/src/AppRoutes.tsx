@@ -5,6 +5,7 @@ import { PublicOnlyRoute } from "./auth/PublicOnlyRoute";
 import { AppShell } from "./components/layout/AppShell";
 import { AlertChannels } from "./pages/AlertChannels";
 import { Dashboard } from "./pages/Dashboard";
+import { Help } from "./pages/Help";
 import { Incidents } from "./pages/Incidents";
 import { Login } from "./pages/Login";
 import { MonitorDetail } from "./pages/MonitorDetail";
@@ -29,6 +30,7 @@ export function AppRoutes() {
           <Route path="/incidents" element={<Incidents />} />
           <Route path="/alerts" element={<AlertChannels />} />
           <Route path="/status-pages" element={<StatusPages />} />
+          <Route path="/help" element={<Help />} />
         </Route>
       </Route>
       <Route path="/styleguide" element={<StyleGuide />} />
