@@ -119,6 +119,33 @@ Open http://127.0.0.1:5173, create an account, and add your first monitor.
 
 Use `127.0.0.1` rather than `localhost`. On Windows, `localhost` tries IPv6 first and is slow.
 
+## Demo data
+
+To see a busy dashboard without waiting for real checks, fill the database with sample data.
+Run this from `backend`, with the virtual environment active and the database migrated:
+
+```
+python -m scripts.seed_demo
+```
+
+It creates a demo account (`demo@example.com` / `demo-password-123`), five monitors with two days
+of history, one resolved incident, one open incident, hourly roll-ups and a public status page at
+`/status/demo`. The data goes through the same state machine as real checks, so the incidents are
+genuine. Use `--reset` to rebuild it and `--delete` to remove it. The script refuses to run when
+`ENV=production` or when the database is not on your own computer.
+
+The scheduler keeps checking the demo monitors for real. The `legacy-service.invalid` address can
+never be reached, so that monitor stays `DOWN` on purpose. A step-by-step walkthrough for showing
+the project to someone is in [docs/DEMO.md](docs/DEMO.md).
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Dashboard](docs/images/dashboard.png) | ![Monitor detail](docs/images/monitor-detail.png) |
+| ![Incidents](docs/images/incidents.png) | ![Alert channels](docs/images/alert-channels.png) |
+| ![Status page editor](docs/images/status-page-editor.png) | ![Public status page](docs/images/public-status.png) |
+
 ## Run the production stack with Docker
 
 This builds the API image and the website image, and starts PostgreSQL, Redis, the API and
