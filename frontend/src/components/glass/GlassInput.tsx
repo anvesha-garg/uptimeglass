@@ -1,5 +1,5 @@
 import { forwardRef, useId } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 import { cx } from "../../lib/cx";
 
@@ -7,10 +7,12 @@ interface GlassInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;
   error?: string;
+  /** An optional help button (InfoTip) shown next to the label. */
+  tip?: ReactNode;
 }
 
 export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(function GlassInput(
-  { label, hint, error, id, className, ...rest },
+  { label, hint, error, tip, id, className, ...rest },
   ref,
 ) {
   const autoId = useId();
@@ -21,9 +23,12 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(function
 
   return (
     <div className={cx("field", className)}>
-      <label htmlFor={inputId} className="field__label">
-        {label}
-      </label>
+      <div className="field__label-row">
+        <label htmlFor={inputId} className="field__label">
+          {label}
+        </label>
+        {tip}
+      </div>
       <input
         {...rest}
         ref={ref}

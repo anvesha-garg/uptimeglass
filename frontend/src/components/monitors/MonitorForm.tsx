@@ -10,6 +10,7 @@ import type { FormErrors, FormValues } from "../../lib/monitorForm";
 import { GlassButton } from "../glass/GlassButton";
 import { GlassInput } from "../glass/GlassInput";
 import { GlassModal } from "../glass/GlassModal";
+import { InfoTip } from "../glass/InfoTip";
 import { useToast } from "../glass/toast-context";
 
 interface MonitorFormProps {
@@ -75,9 +76,12 @@ export function MonitorForm({ monitor, onClose }: MonitorFormProps) {
           placeholder="https://example.com"
         />
         <div className="field">
-          <label htmlFor={methodId} className="field__label">
-            Method
-          </label>
+          <div className="field__label-row">
+            <label htmlFor={methodId} className="field__label">
+              Method
+            </label>
+            <InfoTip term="method" />
+          </div>
           <select
             id={methodId}
             className="field__input"
@@ -91,6 +95,7 @@ export function MonitorForm({ monitor, onClose }: MonitorFormProps) {
         <div className="monitor-form__row">
           <GlassInput
             label="Check every (seconds)"
+            tip={<InfoTip term="interval" />}
             type="number"
             inputMode="numeric"
             min={60}
@@ -100,6 +105,7 @@ export function MonitorForm({ monitor, onClose }: MonitorFormProps) {
           />
           <GlassInput
             label="Timeout (seconds)"
+            tip={<InfoTip term="timeout" />}
             type="number"
             inputMode="numeric"
             min={1}
@@ -109,6 +115,7 @@ export function MonitorForm({ monitor, onClose }: MonitorFormProps) {
           />
           <GlassInput
             label="Expected status"
+            tip={<InfoTip term="expectedStatus" />}
             type="number"
             inputMode="numeric"
             value={values.expectedStatus}
@@ -118,6 +125,7 @@ export function MonitorForm({ monitor, onClose }: MonitorFormProps) {
         </div>
         <GlassInput
           label="Keyword (optional)"
+          tip={<InfoTip term="keyword" />}
           hint="The page must contain this text. Needs the GET method."
           value={values.keyword}
           onChange={(event) => set("keyword", event.target.value)}

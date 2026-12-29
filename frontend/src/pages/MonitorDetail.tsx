@@ -9,6 +9,7 @@ import { ExplainPanel } from "../components/ai/ExplainPanel";
 import { MonitorAlerts } from "../components/alerts/MonitorAlerts";
 import { GlassButton } from "../components/glass/GlassButton";
 import { GlassCard } from "../components/glass/GlassCard";
+import { InfoTip } from "../components/glass/InfoTip";
 import { Skeleton } from "../components/glass/Skeleton";
 import { StatusBadge } from "../components/glass/StatusBadge";
 import { LatencyChart } from "../components/monitors/LatencyChart";
@@ -24,6 +25,7 @@ import {
   useSummary,
   useTimeseries,
 } from "../hooks/useMonitorDetail";
+import type { TermId } from "../lib/help";
 import { formatMs, formatPercent, sslLabel } from "../lib/detailFormat";
 import { errorMessage } from "../lib/errors";
 import { formatInterval, timeAgo } from "../lib/format";
@@ -38,10 +40,23 @@ const RANGES: { value: TimeWindow; label: string }[] = [
 // Short ranges show hourly points, long ranges daily points.
 const BUCKET: Record<TimeWindow, Bucket> = { "24h": "hour", "7d": "hour", "30d": "day", "90d": "day" };
 
-function Stat({ id, label, value }: { id: string; label: string; value: ReactNode }) {
+function Stat({
+  id,
+  label,
+  value,
+  term,
+}: {
+  id: string;
+  label: string;
+  value: ReactNode;
+  term?: TermId;
+}) {
   return (
     <GlassCard className="stat" data-testid={`stat-${id}`}>
-      <span className="stat__label">{label}</span>
+      <div className="stat__label-row">
+        <span className="stat__label">{label}</span>
+        {term && <InfoTip term={term} />}
+      </div>
       <span className="stat__value">{value}</span>
     </GlassCard>
   );
@@ -107,6 +122,7 @@ export function MonitorDetail() {
           <div className="monitor-card__title">
             <h1>{m.name}</h1>
             <StatusBadge status={m.status} />
+            <InfoTip term="status" />
           </div>
           <p className="page-sub detail-url">{m.url}</p>
           <p className="page-sub">
@@ -131,10 +147,10 @@ export function MonitorDetail() {
       <Loadable query={summary}>
         {(s) => (
           <section className="stats" aria-label="Summary">
-            <Stat id="uptime" label="Uptime" value={formatPercent(s.uptime_percent)} />
-            <Stat id="avg" label="Average" value={formatMs(s.avg_ms)} />
-            <Stat id="p95" label="p95" value={formatMs(s.p95_ms)} />
-            <Stat id="checks" label="Checks" value={s.checks} />
+            <Stat id="uptime" label="Uptime" term="uptime" value={formatPercent(s.uptime_percent)} />
+            <Stat id="avg" label="Average" term="average" value={formatMs(s.avg_ms)} />
+            <Stat id="p95" label="p95" term="p95" value={formatMs(s.p95_ms)} />
+            <Stat id="checks" label="Checks" term="checks" value={s.checks} />
           </section>
         )}
       </Loadable>
