@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
 ### Added
 - **Foundation:** repository, CI (lint, test, build), pre-commit hooks, issue and pull request
   templates, Docker Compose for PostgreSQL and Redis.
@@ -34,3 +36,5 @@ All notable changes are listed here. The format follows
 - **Production packaging:** API and website Docker images, a production Compose file with
   Caddy and automatic HTTPS, image build in CI and image publishing after merge.
 - **Documentation:** README, architecture guide with diagrams, this changelog and the MIT license.
+- **Demo data:** `python -m scripts.seed_demo` builds a demo account, five monitors, two days of
+  history, two incidents and a public status page, with safety checks and tests.
