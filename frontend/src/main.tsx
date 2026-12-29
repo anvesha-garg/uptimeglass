@@ -13,6 +13,7 @@ import "./styles/alerts.css";
 import "./styles/live.css";
 import "./styles/status.css";
 import "./styles/ai.css";
+import "./styles/help.css";
 import "./components/glass/glass.css";
 import "./components/layout/layout.css";
 
