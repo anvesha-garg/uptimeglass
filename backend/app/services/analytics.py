@@ -83,6 +83,12 @@ class Point:
     p99_ms: float | None
 
 
+def _point_from_row(row) -> Point:
+    """Builds a Point from a raw SQL row. avg() gives Decimal, so latencies become float."""
+    hour, checks, failures, *latencies = row
+    return Point(hour, checks, failures, *(None if v is None else float(v) for v in latencies))
+
+
 async def load_points(
     db: AsyncSession, monitor_id: UUID, since: datetime, now: datetime
 ) -> list[Point]:
@@ -103,7 +109,7 @@ async def load_points(
     )
     seen = set()
     for row in rows:
-        points.append(Point(*row))
+        points.append(_point_from_row(row))
         seen.add(row[0])
 
     # Complete hours the rollup job has not reached yet are computed from raw results, so
@@ -131,7 +137,7 @@ async def load_points(
     )
     for row in raw:
         if row[0] not in seen:
-            points.append(Point(*row))
+            points.append(_point_from_row(row))
     points.sort(key=lambda point: point.hour)
     return points
 
