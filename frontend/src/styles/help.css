@@ -52,6 +52,13 @@
   text-align: left;
 }
 
+/* Each glass card is its own layer, so a later card would paint over this popover.
+   Lift whichever card holds an open tip above its neighbours. */
+.glass:has(.infotip__button[aria-expanded="true"]) {
+  position: relative;
+  z-index: 40;
+}
+
 .infotip__title {
   font-size: 0.875rem;
 }
