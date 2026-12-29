@@ -6,6 +6,10 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **In-app help:** a Help page that explains every feature in plain words, and small (i) buttons
+  next to the monitor form fields, statuses and chart numbers.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added
