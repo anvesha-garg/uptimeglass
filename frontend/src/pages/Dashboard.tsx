@@ -6,12 +6,14 @@ import { DigestCard } from "../components/ai/DigestCard";
 import { EmptyState } from "../components/glass/EmptyState";
 import { GlassButton } from "../components/glass/GlassButton";
 import { GlassCard } from "../components/glass/GlassCard";
+import { InfoTip } from "../components/glass/InfoTip";
 import { Skeleton } from "../components/glass/Skeleton";
 import { StatusBadge } from "../components/glass/StatusBadge";
 import { useMonitors, useOpenIncidentCount } from "../hooks/useMonitors";
 import { cx } from "../lib/cx";
 import { errorMessage } from "../lib/errors";
 import { timeAgo } from "../lib/format";
+import type { TermId } from "../lib/help";
 
 function StatCard({
   id,
@@ -20,6 +22,7 @@ function StatCard({
   tone,
   href,
   hrefLabel,
+  term,
 }: {
   id: string;
   label: string;
@@ -28,10 +31,14 @@ function StatCard({
   /** An optional link under the number, for example to the matching list. */
   href?: string;
   hrefLabel?: string;
+  term?: TermId;
 }) {
   return (
     <GlassCard className={cx("stat", tone && `stat--${tone}`)} data-testid={`stat-${id}`}>
-      <span className="stat__label">{label}</span>
+      <div className="stat__label-row">
+        <span className="stat__label">{label}</span>
+        {term && <InfoTip term={term} />}
+      </div>
       <span className="stat__value">{value}</span>
       {href && (
         <Link className="stat__more" to={href}>
@@ -120,11 +127,12 @@ export function Dashboard() {
       <section className="stats" aria-label="Overview">
         <StatCard id="total" label="Total monitors" value={number(items.length)} />
         <StatCard id="up" label="Up" value={number(count("UP"))} tone="up" />
-        <StatCard id="degraded" label="Degraded" value={number(count("DEGRADED"))} tone="degraded" />
-        <StatCard id="down" label="Down" value={number(count("DOWN"))} tone="down" />
+        <StatCard id="degraded" label="Degraded" term="degraded" value={number(count("DEGRADED"))} tone="degraded" />
+        <StatCard id="down" label="Down" term="down" value={number(count("DOWN"))} tone="down" />
         <StatCard
           id="incidents"
           label="Open incidents"
+          term="incidents"
           value={incidentValue}
           href="/incidents?status=open"
           hrefLabel="View open incidents"
